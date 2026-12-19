@@ -117,6 +117,8 @@ export class OrderService {
       image: l.image,
       qty: l.quantity,
       unitPrice: l.unitPrice,
+      size: l.size ?? null,
+      color: l.color ?? null,
     }));
     const subtotal = items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
     const discount = cart.discountAmount ?? 0;

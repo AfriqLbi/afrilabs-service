@@ -1,4 +1,15 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from "@nestjs/common";
 import {
   ApiTags,
   ApiOperation,
@@ -11,10 +22,16 @@ import {
 import { Request } from "express";
 import { CartService } from "./cart.service";
 import { AddToCartDto, MergeCartDto, UpdateLineDto } from "./dto/cart.dto";
-import { JwtAuthGuard, OptionalJwtAuthGuard } from "../../common/guards/jwt-auth.guard";
+import {
+  JwtAuthGuard,
+  OptionalJwtAuthGuard,
+} from "../../common/guards/jwt-auth.guard";
 import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { JwtPayload } from "../auth/strategies/jwt.strategy";
-import { ApiEnvelopeOk, ApiErrorResponse } from "../../common/swagger/api-response.decorator";
+import {
+  ApiEnvelopeOk,
+  ApiErrorResponse,
+} from "../../common/swagger/api-response.decorator";
 import { CartResponseDto } from "../../common/swagger/swagger-response.dto";
 
 function resolveGuest(req: Request): string | null {
@@ -62,7 +79,11 @@ export class CartController {
     @CurrentUser() user: JwtPayload | undefined,
     @Req() req: Request,
   ) {
-    return this.cartService.addToCart(user?.sub ?? null, resolveGuest(req), dto);
+    return this.cartService.addToCart(
+      user?.sub ?? null,
+      resolveGuest(req),
+      dto,
+    );
   }
 
   @UseGuards(OptionalJwtAuthGuard)
@@ -72,13 +93,20 @@ export class CartController {
     description: "Set `quantity: 0` to remove the line entirely.",
   })
   @ApiEnvelopeOk(CartResponseDto)
-  @ApiNotFoundResponse({ description: "Line item not found in cart", type: ApiErrorResponse })
+  @ApiNotFoundResponse({
+    description: "Line item not found in cart",
+    type: ApiErrorResponse,
+  })
   updateLine(
     @Body() dto: UpdateLineDto,
     @CurrentUser() user: JwtPayload | undefined,
     @Req() req: Request,
   ) {
-    return this.cartService.updateLine(user?.sub ?? null, resolveGuest(req), dto);
+    return this.cartService.updateLine(
+      user?.sub ?? null,
+      resolveGuest(req),
+      dto,
+    );
   }
 
   @UseGuards(OptionalJwtAuthGuard)
@@ -88,10 +116,18 @@ export class CartController {
   @ApiEnvelopeOk(CartResponseDto)
   removeLine(
     @Param("productId") productId: string,
+    @Query("size") size: string | undefined,
+    @Query("color") color: string | undefined,
     @CurrentUser() user: JwtPayload | undefined,
     @Req() req: Request,
   ) {
-    return this.cartService.removeLine(user?.sub ?? null, resolveGuest(req), productId);
+    return this.cartService.removeLine(
+      user?.sub ?? null,
+      resolveGuest(req),
+      productId,
+      size,
+      color,
+    );
   }
 
   @UseGuards(OptionalJwtAuthGuard)

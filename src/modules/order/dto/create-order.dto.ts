@@ -38,6 +38,13 @@ export class ShippingAddressDto {
   @IsOptional()
   @IsString()
   country?: string;
+  @ApiPropertyOptional({
+    example: "100001",
+    description: "Postal code / Eircode — needed by international couriers",
+  })
+  @IsOptional()
+  @IsString()
+  postcode?: string;
 }
 
 /**

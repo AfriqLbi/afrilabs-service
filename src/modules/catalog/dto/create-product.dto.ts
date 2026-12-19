@@ -119,6 +119,17 @@ export class CreateProductDto {
   @IsString({ each: true })
   images?: string[];
 
+  @ApiPropertyOptional({
+    type: [String],
+    example: ["XS", "S", "M", "L", "XL"],
+    description:
+      "Size variants offered for this product. Empty = one-size (no size selector at checkout).",
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  sizes?: string[];
+
   @ApiPropertyOptional({ example: "Built for Nigerian homes..." })
   @IsOptional()
   @IsString()

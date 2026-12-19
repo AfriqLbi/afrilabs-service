@@ -178,6 +178,7 @@ describe("PaymentService — Webhook signature verification (BR-1)", () => {
       expect(mockOrderService.markPaid).toHaveBeenCalledWith(
         "order-id-001",
         "paystack:12345",
+        "paystack",
       );
       expect(mockInventoryService.commitReservedStock).toHaveBeenCalledWith(
         "prod-001",
@@ -300,6 +301,7 @@ describe("PaymentService — Webhook signature verification (BR-1)", () => {
       expect(mockOrderService.markPaid).toHaveBeenCalledWith(
         "order-id-fw-001",
         "flutterwave:99999",
+        "flutterwave",
       );
       expect(mockInventoryService.commitReservedStock).toHaveBeenCalledWith(
         "prod-fw-001",

@@ -30,6 +30,12 @@ export class OrderLineEmbedded {
   @Prop({ required: true }) image!: string;
   @Prop({ required: true, min: 1 }) qty!: number;
   @Prop({ required: true, min: 0 }) unitPrice!: number;
+  /** Size variant chosen by the customer (null for one-size products) */
+  @Prop({ type: String, default: null })
+  size!: string | null;
+  /** Color variant chosen by the customer (null when not offered) */
+  @Prop({ type: String, default: null })
+  color!: string | null;
 }
 
 export class AddressEmbedded {
@@ -40,6 +46,9 @@ export class AddressEmbedded {
   @Prop({ required: true }) city!: string;
   @Prop({ required: true }) state!: string;
   @Prop({ default: "Nigeria" }) country!: string;
+  /** Postal code / Eircode — required by most international couriers */
+  @Prop({ type: String, default: null })
+  postcode!: string | null;
 }
 
 @Schema({ timestamps: true, collection: "orders" })

@@ -1,5 +1,5 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsInt, IsNotEmpty, IsString, Min } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from "class-validator";
 
 export class AddToCartDto {
   @ApiProperty({
@@ -14,6 +14,21 @@ export class AddToCartDto {
   @IsInt()
   @Min(1)
   quantity!: number;
+
+  @ApiPropertyOptional({
+    example: "M",
+    description:
+      "Selected size variant. Lines are keyed by productId + size + color — " +
+      "the same product in two sizes creates two separate cart lines.",
+  })
+  @IsOptional()
+  @IsString()
+  size?: string;
+
+  @ApiPropertyOptional({ example: "Default" })
+  @IsOptional()
+  @IsString()
+  color?: string;
 }
 
 export class UpdateLineDto {
@@ -26,6 +41,16 @@ export class UpdateLineDto {
   @IsInt()
   @Min(0)
   quantity!: number;
+
+  @ApiPropertyOptional({ example: "M" })
+  @IsOptional()
+  @IsString()
+  size?: string;
+
+  @ApiPropertyOptional({ example: "Default" })
+  @IsOptional()
+  @IsString()
+  color?: string;
 }
 
 export class RemoveLineDto {
@@ -33,6 +58,16 @@ export class RemoveLineDto {
   @IsString()
   @IsNotEmpty()
   productId!: string;
+
+  @ApiPropertyOptional({ example: "M" })
+  @IsOptional()
+  @IsString()
+  size?: string;
+
+  @ApiPropertyOptional({ example: "Default" })
+  @IsOptional()
+  @IsString()
+  color?: string;
 }
 
 export class ApplyPromoDto {

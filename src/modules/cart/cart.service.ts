@@ -12,6 +12,20 @@ import { Types } from "mongoose";
 
 const CART_TTL_DAYS = 14;
 
+/** Cart lines are keyed by productId + size + color, not productId alone. */
+function lineMatches(
+  line: { productId: string; size?: string | null; color?: string | null },
+  productId: string,
+  size?: string,
+  color?: string,
+): boolean {
+  return (
+    line.productId === productId &&
+    (line.size ?? "") === (size ?? "") &&
+    (line.color ?? "") === (color ?? "")
+  );
+}
+
 @Injectable()
 export class CartService {
   constructor(
@@ -61,7 +75,9 @@ export class CartService {
       throw new BadRequestException(`"${product.title}" is out of stock`);
 
     const cart = await this.getOrCreate(userId, guestId);
-    const existing = cart.lines.find((l) => l.productId === dto.productId);
+    const existing = cart.lines.find((l) =>
+      lineMatches(l, dto.productId, dto.size, dto.color),
+    );
 
     if (existing) {
       const newQty = existing.quantity + dto.quantity;
@@ -71,6 +87,8 @@ export class CartService {
         );
       existing.quantity = newQty;
       existing.unitPrice = product.price; // refresh price on add
+      existing.size = dto.size ?? null;
+      existing.color = dto.color ?? null;
       existing.weightGrams = product.packageWeightGrams ?? 0;
       existing.dims = product.packageDims ?? null;
     } else {
@@ -85,6 +103,8 @@ export class CartService {
         image: product.images[0] ?? "",
         unitPrice: product.price,
         quantity: dto.quantity,
+        size: dto.size ?? null,
+        color: dto.color ?? null,
         weightGrams: product.packageWeightGrams ?? 0,
         dims: product.packageDims ?? null,
       } as CartLineEmbedded);
@@ -103,9 +123,13 @@ export class CartService {
   ) {
     const cart = await this.getOrCreate(userId, guestId);
     if (dto.quantity === 0) {
-      cart.lines = cart.lines.filter((l) => l.productId !== dto.productId);
+      cart.lines = cart.lines.filter(
+        (l) => !lineMatches(l, dto.productId, dto.size, dto.color),
+      );
     } else {
-      const line = cart.lines.find((l) => l.productId === dto.productId);
+      const line = cart.lines.find((l) =>
+        lineMatches(l, dto.productId, dto.size, dto.color),
+      );
       if (!line) throw new NotFoundException("Line item not found");
 
       const product = await this.productModel.findById(dto.productId).lean();
@@ -126,9 +150,13 @@ export class CartService {
     userId: string | null,
     guestId: string | null,
     productId: string,
+    size?: string,
+    color?: string,
   ) {
     const cart = await this.getOrCreate(userId, guestId);
-    cart.lines = cart.lines.filter((l) => l.productId !== productId);
+    cart.lines = cart.lines.filter(
+      (l) => !lineMatches(l, productId, size, color),
+    );
     cart.markModified("lines");
     await cart.save();
     return this.buildResponse(cart);
@@ -159,10 +187,15 @@ export class CartService {
       return;
     }
 
-    // Merge lines — guest quantity wins for matching products
+    // Merge lines — guest quantity wins for matching product+size+color
     for (const guestLine of guestCart.lines) {
-      const existing = userCart.lines.find(
-        (l) => l.productId === guestLine.productId,
+      const existing = userCart.lines.find((l) =>
+        lineMatches(
+          l,
+          guestLine.productId,
+          guestLine.size ?? undefined,
+          guestLine.color ?? undefined,
+        ),
       );
       if (existing) {
         existing.quantity = Math.max(existing.quantity, guestLine.quantity);
@@ -194,6 +227,8 @@ export class CartService {
         image: l.image,
         unitPrice: l.unitPrice,
         quantity: l.quantity,
+        size: l.size ?? null,
+        color: l.color ?? null,
         lineTotal: l.unitPrice * l.quantity,
       })),
       count: cart.lines.reduce((sum, l) => sum + l.quantity, 0),

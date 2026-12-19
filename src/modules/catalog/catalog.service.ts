@@ -475,6 +475,7 @@ export class CatalogService {
         count: d["ratingCount"] as number,
       },
       tags: d["tags"] as string[],
+      sizes: Array.isArray(d["sizes"]) ? (d["sizes"] as string[]) : [],
       sku: d["sku"] as string,
       stock: d["stock"] as number,
       reserved: d["reserved"] as number,

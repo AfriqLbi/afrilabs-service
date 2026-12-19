@@ -99,6 +99,14 @@ export class Product {
   })
   tags!: ProductTag[];
 
+  /**
+   * Size variants offered for this product (e.g. ["XS","S","M","L"]).
+   * Empty array = one-size product (no size selector shown at checkout).
+   * Stock is still tracked at the product level; per-size stock is future work.
+   */
+  @Prop({ type: [String], default: [] })
+  sizes!: string[];
+
   @Prop({ default: 0 })
   ratingAvg!: number;
 

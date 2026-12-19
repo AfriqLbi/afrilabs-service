@@ -10,6 +10,12 @@ export class CartLineEmbedded {
   @Prop({ required: true }) image!: string;
   @Prop({ required: true, min: 0 }) unitPrice!: number;
   @Prop({ required: true, min: 1 }) quantity!: number;
+  /** Selected size variant (null for one-size products) */
+  @Prop({ type: String, default: null })
+  size!: string | null;
+  /** Selected color variant (null when not offered) */
+  @Prop({ type: String, default: null })
+  color!: string | null;
   /** Packed weight in grams — copied from product.packageWeightGrams at add-time */
   @Prop({ type: Number, default: 0 })
   weightGrams!: number;
