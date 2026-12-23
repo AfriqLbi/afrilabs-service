@@ -153,7 +153,11 @@ async function bootstrap() {
       .setTitle("Labi API")
       .setDescription("LÁBí Fashion Platform API")
       .setVersion("1.0")
-      .setContact("Labi Dev", storefrontUrl, "dev@labiafrica.com")
+      .setContact(
+        "Labi Dev",
+        storefrontOrigins[0] ?? "https://www.labiafrica.com",
+        "dev@labiafrica.com",
+      )
       .addServer(`http://localhost:${port}`, "Local development")
       .addServer("https://api.labiafrica.com", "Production")
       .addBearerAuth(
