@@ -76,26 +76,34 @@ async function bootstrap() {
 
   const config = app.get(ConfigService);
   const port = config.get<number>("PORT", 4000);
-  const clientOrigin = config.get<string>(
-    "CLIENT_ORIGIN",
-    "http://localhost:3000",
-  );
   const nodeEnv = config.get<string>("NODE_ENV", "development");
-  const storefrontUrl = config.get<string>(
-    "STOREFRONT_URL",
-    "http://localhost:3000",
+
+  // CLIENT_ORIGIN and STOREFRONT_URL both support comma-separated lists,
+  // e.g. CLIENT_ORIGIN=https://www.labiafrica.com,https://admin.labiafrica.com
+  const parseOrigins = (val: string): string[] =>
+    val
+      .split(",")
+      .map((o) => o.trim())
+      .filter(Boolean);
+
+  const clientOrigins = parseOrigins(
+    config.get<string>("CLIENT_ORIGIN", "http://localhost:3000"),
+  );
+  const storefrontOrigins = parseOrigins(
+    config.get<string>("STOREFRONT_URL", "http://localhost:3000"),
   );
 
   // ── CORS ─────────────────────────────────────────────────────────────────────
   const allowedOrigins =
     nodeEnv === "production"
       ? [
-          clientOrigin,
-          storefrontUrl,
+          ...clientOrigins,
+          ...storefrontOrigins,
           "https://labiafrica.com",
           "https://www.labiafrica.com",
+          "https://admin.labiafrica.com",
         ]
-      : [clientOrigin, storefrontUrl, /localhost:\d+/];
+      : [...clientOrigins, ...storefrontOrigins, /localhost:\d+/];
 
   app.enableCors({
     origin: allowedOrigins,
